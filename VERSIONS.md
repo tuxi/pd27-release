@@ -12,6 +12,17 @@
 
 ---
 
+## v1.2.42 — 2026-10-21
+
+说明：**反盗版四件事全部解决 + 补丁集整理（31 条）**。
+① 推销页不再自动弹（`client 0x41a848`）；
+② 「此副本可能不是正版」弹窗、自动打开 `parallel.cn`、PD 自动退出、**VM 被暂停** 全部不再发生（client `0x22A5E8` / `0x1F3200` / `0x430F6C` / `0x43101C` + dsp `0x137BB8` / `0x1381B8` + gui `0xD13B4` / `0xD87C0`）；
+③ **Windows 侧**：随包提供 `关闭PD正版提示.cmd`（关掉 guest 里 `prl_cc.exe` 的提示组件）；
+④ 补丁从 37 整理为 **31**（去重 / 去无效 / 去掉净效果为原值的条目）。
+**真机验证 >30 分钟**：不弹窗、不跳网页、不退出、不暂停 ✓。
+**三条已踩的坑**：不要 NOP `QObject::connectImpl`（会闪退）、不要 NOP `tryToShowMessage` 的 `blr x8`、不要停心跳（会导致 **<1 分钟**暂停）。详见 `docs/未登录启动VM-分析.md` §12。
+常规发布产物按需构建，故本版本未登记产物校验值。
+
 ## v1.2.22 — 2026-10-15
 
 说明：**试用许可证下不再自动弹「推销页」**（`client 0x41a848`：试用位视作未置位 → 永不排定推销定时器；**不触碰导航/页面 id** ✓；实机验证当日不再出现 ✓）。同时**移除一条有害补丁** `client 0x45bb3c`（它导致 `CAbstractWizardModel::goToPage` SIGSEGV ✗，且未达成目的 ✗），并立下铁律：**绝不修改页面 id / 导航不变量** ✗。**Toolbox** 研究结论：**ad-hoc 下不可行、不建议启用** ✗（57 个工具仅 1 个自带描述文件，其余靠外层 Developer ID + profile 授权；外层换 ad-hoc 后 `taskgated` 以「no eligible provisioning profiles」拒绝每个工具的 exec ✗）。补丁总数 **25**（dsp 8, vm 4, client 9, key 2, tbx 1, tbxx 1）。
